@@ -1,0 +1,3496 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Thêm viewport để tối ưu hóa di động -->
+    <title>Luyện tập chữ Hán</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            text-align: center; 
+            margin: 0; 
+            padding-bottom: 300px; /* Mặc định cho màn hình lớn */
+            background-color: #f7fbf3; /*f7fbf3  3f4040*/
+        }
+        #gameContainer {
+            display: block;
+            min-height: calc(100vh - 150px); /* Đảm bảo nội dung chiếm đủ chiều cao màn hình */
+        }
+        #infoBox { 
+            width: 95%; 
+            max-width: 700px;
+            min-height: 100px; 
+            margin: 0 auto; 
+            border: 2px solid #91b66f; /*041b31 1f4263*/
+            background: #85ae5f; /*ecf2e4 fefefc*/
+            color: #ffffff; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: clamp(40px, 5vw, 60px);
+            font-weight: bold;
+        }
+        #contactBox { 
+            width: 90%; 
+            max-width: 700px;
+            min-height: 25px; 
+            margin: 0px auto; 
+            border: 2px solid #91b66f; 
+            background: #85ae5f; 
+            color: #f1c232; 
+            display: flex; 
+            align-items: center; 
+            justify-content: left; 
+            padding-left: 20px;
+            font-size: clamp(16px, 2vw, 20px); 
+            font-weight: bold;
+        }
+        #instructionBox { 
+            width: 90%; 
+            max-width: 700px;
+            min-height: 25px; 
+            margin: 0px auto; 
+            border: 2px solid #91b66f; 
+            background: #85ae5f; 
+            color: #f7e19c; 
+            display: flex; 
+            align-items: center; 
+            justify-content: left; 
+            padding-left: 20px;
+            font-size: clamp(16px, 2vw, 20px); 
+            font-weight: bold;
+        }
+        #controls { 
+            position: fixed; /* Cố định ở cuối màn hình */
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 95%;
+            max-width: 800px; /* Giới hạn chiều rộng tối đa */
+            background: #f7fbf3;
+			border: 3px solid #f7fbf3;			
+            padding: 10px 0; 
+           /* box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.2); */
+            z-index: 1000; 
+        }
+        #controls div {
+            margin: 5px 0; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        button { 
+            padding: 8px 8px; 
+            margin: 0 5px; 
+            cursor: pointer; 
+            border: 2px solid #85ae5f; 
+            background: #85ae5f; /*192332*/
+			box-shadow: 0 5px 5px rgba(0, 0, 0, 0.2);
+            color: #fffbef; 
+            font-size: 28px; 
+            border-radius: 5px; 
+        }
+        #sentenceNumber { 
+            width: 50px; 
+            padding: 10px; 
+            text-align: center; 
+            border: 3px solid #85ae5f; /*041b31 68838B*/
+            background: #f1cc76; 
+            color: #000; 
+            border-radius: 10px; 
+            font-size: 16px; 
+            -moz-appearance: textfield; 
+        }
+        #sentenceNumber::-webkit-inner-spin-button, 
+        #sentenceNumber::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        #sentenceNumber:disabled { 
+            background: #eee; 
+        }
+        .disabled { 
+            cursor: not-allowed; 
+            pointer-events: none; 
+        }
+        .active-mode { 
+            border: 2px solid #fed16a; 
+        }
+        #indicator { 
+            width: 95%;
+                        max-width: 700px; 
+            min-height: 50px; 
+            margin: 10px auto; 
+                        padding: 5px;
+            border: 3px solid #fed16a; 
+            background: #ffffe0; 
+            border-radius: 10px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+        }
+        #optionsContainer {
+            width: 100%;
+            max-width: 700px;
+            margin: 10px auto;
+        }
+        .optionBtn {
+            width: 95%; 
+            max-width: 700px;
+            padding: 10px;
+            margin: 5px 0;
+            border: 2px solid #ffffff;
+            background: #ffffff; /*E6EDD9*/
+            color: #000000;
+			box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            font-size: 30px;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .optionBtn:hover {
+            background: #D2E4C4;
+        }
+        .correct {
+            background: #B7D7AA !important;
+        }
+        .wrong {
+            background: #CE6D5E !important;
+        }
+        #score { 
+            display: none; 
+            width: 100%;
+            max-width: 700px;
+            margin: 10px auto; 
+            color: #FF6820; 
+            font-size: 30px; 
+            text-align: center;
+        }
+        #wrongSentences { 
+            display: none; 
+            width: 95%; 
+            max-width: 700px; 
+            margin: 10px auto; 
+            padding: 10px; 
+            border: 2px solid #CE6D5E; 
+            background: #FFF0F0; 
+            color: #CE6D5E; 
+            font-size: 30px; 
+            text-align: left; 
+            border-radius: 5px; 
+        }
+        #results { 
+            display: none; 
+            width: 95%;
+            max-width: 700px;        
+            margin: 10px auto; 
+            padding: 10px; 
+            border: 2px solid #734A2E; 
+            background: #fffbef; 
+            color: #000; 
+            font-size: 30px; 
+            text-align: left; 
+            border-radius: 5px; 
+            white-space: pre-line;
+        }
+
+        /* Media query cho thiết bị di động */
+        @media (max-width: 768px) {
+            body {
+                padding-bottom: 200px; /* Giảm padding-bottom cho điện thoại */
+            }
+            #controls {
+                padding: 5px 0; /* Giảm padding */
+            }
+            button {
+                padding: 6px 6px; /* Giảm kích thước nút */
+                font-size: 20px; /* Giảm kích thước chữ */
+            }
+            #sentenceNumber {
+                width: 40px; /* Giảm chiều rộng */
+                padding: 8px; /* Giảm padding */
+                font-size: 14px; /* Giảm kích thước chữ */
+            }
+            .optionBtn {
+                font-size: 20px; /* Giảm kích thước chữ cho đáp án */
+                padding: 8px; /* Giảm padding */
+            }
+            #infoBox {
+                font-size: clamp(30px, 4vw, 40px); /* Giảm kích thước chữ */
+            }
+            #contactBox, #instructionBox {
+                font-size: clamp(14px, 2vw, 16px); /* Giảm kích thước chữ */
+            }
+            #indicator {
+                min-height: 40px; /* Giảm chiều cao tối thiểu */
+            }
+            #results, #wrongSentences, #score {
+                font-size: 24px; /* Giảm kích thước chữ */
+                                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <div id="infoBox">习得汉字<br>记忆练习</div>
+        <div id="contactBox">讲师-阮玉煌 | Weixin：XiDeYueNanYu</div>
+        <div id="instructionBox">请选择正确的词语填入句子中 / 5级</div>
+        <div id="indicator"></div>
+        <div id="optionsContainer"></div>
+        <div id="results"></div>
+        <div id="score">0/0</div>
+        <div id="wrongSentences"></div>
+    </div>
+    <div id="controls">
+        <div>
+            <button id="freeModeBtn" class="active-mode">自由模式</button>
+            <button id="testModeBtn">作业模式</button>
+        </div>
+        <div>
+            <button id="autoContinueBtn">自动继续</button>
+        </div>
+        <div>
+            <button id="prevBtn">◀</button>
+            <input type="text" id="sentenceNumber" inputmode="numeric" pattern="[0-9]*">
+            <button id="nextBtn">▶</button>
+        </div>
+    </div>
+    <audio id="correctAudio" src="Dung.mp3"></audio>
+    <audio id="wrongAudio" src="Sai.mp3"></audio>
+
+    <script>
+        const correctAudio = document.getElementById('correctAudio');
+        const wrongAudio = document.getElementById('wrongAudio');
+        const indicator = document.getElementById('indicator');
+        const sentenceNumber = document.getElementById('sentenceNumber');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const freeModeBtn = document.getElementById('freeModeBtn');
+        const testModeBtn = document.getElementById('testModeBtn');
+        const autoContinueBtn = document.getElementById('autoContinueBtn');
+        const scoreDisplay = document.getElementById('score');
+        const wrongSentencesDisplay = document.getElementById('wrongSentences');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const resultsDisplay = document.getElementById('results');
+
+        const buttons = [prevBtn, nextBtn, freeModeBtn, testModeBtn, autoContinueBtn];
+
+const sentences = [
+    {
+        "correctAnswer": "妨碍",
+        "cauGoc": "他的行为 fàng'ài 了我们的计划。",
+        "options": [
+            "防碍",
+            "仿碍",
+            "方碍",
+            "妨碍",
+        ]
+    },
+    {
+        "correctAnswer": "海岸",
+        "cauGoc": "我们沿着 hǎi'àn 散步，感受着海风的轻抚。",
+        "options": [
+            "海暗",
+            "海按",
+            "海案",
+            "海岸",
+        ]
+    },
+    {
+        "correctAnswer": "拔何",
+        "cauGoc": "他们正在操场上进行 báhé 比赛。",
+        "options": [
+            "拨河",
+            "拔何",
+            "跋河",
+            "拔荷",
+        ]
+    },
+    {
+        "correctAnswer": "拜访",
+        "cauGoc": "他计划下周去 bàifǎng 他的老师。",
+        "options": [
+            "拜仿",
+            "败访",
+            "摆坊",
+            "拜访",
+        ]
+    },
+    {
+        "correctAnswer": "版本",
+        "cauGoc": "这个软件的 bǎnběn 已经更新到最新了。",
+        "options": [
+            "板本",
+            "叛本",
+            "阪本",
+            "版本",
+        ]
+    },
+    {
+        "correctAnswer": "扮演",
+        "cauGoc": "他在电影中 bànyǎn 了一个英雄角色。",
+        "options": [
+            "伴眼",
+            "拌演",
+            "扮衍",
+            "扮演",
+        ]
+    },
+    {
+        "correctAnswer": "棒球",
+        "cauGoc": "他从小就喜欢打 bàngqiú。",
+        "options": [
+            "捧球",
+            "棒求",
+            "帮球",
+            "棒球",
+        ]
+    },
+    {
+        "correctAnswer": "悲伤",
+        "cauGoc": "听到这个消息，她感到非常 bēishāng。",
+        "options": [
+            "悲恸",
+            "悲凄",
+            "悲怆",
+            "悲伤",
+        ]
+    },
+    {
+        "correctAnswer": "前辈",
+        "cauGoc": "在职业发展上，他经常向 qiánbèi 请教。",
+        "options": [
+            "千被",
+            "前背",
+            "钱倍",
+            "前辈",
+        ]
+    },
+    {
+        "correctAnswer": "鼻子",
+        "cauGoc": "他的 bízi 很高挺，看起来很帅气。",
+        "options": [
+            "鼻了",
+            "鼾子",
+            "卑子",
+            "鼻子",
+        ]
+    },
+    {
+        "correctAnswer": "彼此",
+        "cauGoc": "他们之间有着深厚的 bǐcǐ 情谊。",
+        "options": [
+            "皮此",
+            "比次",
+            "彼刺",
+            "彼此",
+        ]
+    },
+    {
+        "correctAnswer": "墙壁",
+        "cauGoc": "他靠在 qiángbì 上，静静地思考着。",
+        "options": [
+            "强臂",
+            "墙璧",
+            "腔闭",
+            "墙壁",
+        ]
+    },
+    {
+        "correctAnswer": "宾馆",
+        "cauGoc": "我们决定在 bīnguǎn 住一晚。",
+        "options": [
+            "兵馆",
+            "冰馆",
+            "宾管",
+            "宾馆",
+        ]
+    },
+    {
+        "correctAnswer": "饼干",
+        "cauGoc": "他早餐喜欢吃 bǐnggān 和牛奶。",
+        "options": [
+            "饼甘",
+            "并干",
+            "病赶",
+            "饼干",
+        ]
+    },
+    {
+        "correctAnswer": "玻璃",
+        "cauGoc": "窗户上的 bōli 被阳光照得闪闪发亮。",
+        "options": [
+            "波梨",
+            "玻梨",
+            "波离",
+            "玻璃",
+        ]
+    },
+    {
+        "correctAnswer": "博士",
+        "cauGoc": "他正在攻读 bóshì 学位。",
+        "options": [
+            "搏士",
+            "博土",
+            "薄士",
+            "博士",
+        ]
+    },
+    {
+        "correctAnswer": "猜测",
+        "cauGoc": "他对这个结果 cāicè 了很久。",
+        "options": [
+            "猜恻",
+            "裁测",
+            "猜则",
+            "猜测",
+        ]
+    },
+    {
+        "correctAnswer": "裁剪",
+        "cauGoc": "她正在为裙子 cǎijiǎn 布料。",
+        "options": [
+            "采减",
+            "彩剪",
+            "才建",
+            "裁剪",
+        ]
+    },
+    {
+        "correctAnswer": "册子",
+        "cauGoc": "他手里拿着一本 cèzi，认真地翻阅着。",
+        "options": [
+            "栅子",
+            "测子",
+            "侧子",
+            "册子",
+        ]
+    },
+    {
+        "correctAnswer": "叉子",
+        "cauGoc": "他拿起 chāzi，准备开始吃饭。",
+        "options": [
+            "又子",
+            "义子",
+            "杈子",
+            "叉子",
+        ]
+    },
+    {
+        "correctAnswer": "插入",
+        "cauGoc": "他在文档中 chārù 了一张图片。",
+        "options": [
+            "查入",
+            "插人",
+            "锸入",
+            "插入",
+        ]
+    },
+    {
+        "correctAnswer": "拆除",
+        "cauGoc": "为了安全起见，政府决定 chāichú 这座危楼。",
+        "options": [
+            "拆徐",
+            "折除",
+            "拆际",
+            "拆除",
+        ]
+    },
+    {
+        "correctAnswer": "柴伙",
+        "cauGoc": "冬天里，我们靠 cháihuǒ 取暖。",
+        "options": [
+            "柴伙",
+            "材火",
+            "柴灭",
+            "柴炎",
+        ]
+    },
+    {
+        "correctAnswer": "肠道",
+        "cauGoc": "为了保持健康，我们要注意 chángdào 的清洁。",
+        "options": [
+            "场道",
+            "肠到",
+            "长道",
+            "肠道",
+        ]
+    },
+    {
+        "correctAnswer": "尝试",
+        "cauGoc": "他决定 chángshì 一种新的学习方法。",
+        "options": [
+            "偿式",
+            "常试",
+            "尝拭",
+            "尝试",
+        ]
+    },
+    {
+        "correctAnswer": "偿还",
+        "cauGoc": "他承诺会尽快 chánghuán 这笔债务。",
+        "options": [
+            "尝还",
+            "长欢",
+            "常换",
+            "偿还",
+        ]
+    },
+    {
+        "correctAnswer": "倡导",
+        "cauGoc": "我们应该积极 chàngdǎo 环保理念。",
+        "options": [
+            "唱导",
+            "倡道",
+            "昌导",
+            "倡导",
+        ]
+    },
+    {
+        "correctAnswer": "乘客",
+        "cauGoc": "地铁上的 chéngkè 都很遵守秩序。",
+        "options": [
+            "乘各",
+            "诚客",
+            "程课",
+            "乘客",
+        ]
+    },
+    {
+        "correctAnswer": "池塘",
+        "cauGoc": "夏天的时候，孩子们喜欢在 chítáng 边玩耍。",
+        "options": [
+            "池溏",
+            "沲塘",
+            "沲溏",
+            "池塘",
+        ]
+    },
+    {
+        "correctAnswer": "忧愁",
+        "cauGoc": "她最近总是 yōuchóu 满面，不知道发生了什么。",
+        "options": [
+            "优稠",
+            "犹绸",
+            "悠惆",
+            "忧愁",
+        ]
+    },
+    {
+        "correctAnswer": "丑陋",
+        "cauGoc": "这幅画的风格非常 chǒulòu，让人感到不适。",
+        "options": [
+            "丑漏",
+            "丑陋",
+            "丑瘘",
+            "丑瘘",
+        ]
+    },
+    {
+        "correctAnswer": "臭豆腐",
+        "cauGoc": "晚上我们去夜市吃 chòudòufu。",
+        "options": [
+            "臭豆付",
+            "臭豆腐",
+            "臭斗付",
+            "臭斗腐",
+        ]
+    },
+    {
+        "correctAnswer": "厨师",
+        "cauGoc": "这家餐厅的 chúshī 手艺非常精湛。",
+        "options": [
+            "除师",
+            "橱尸",
+            "厨尸",
+            "厨师",
+        ]
+    },
+    {
+        "correctAnswer": "接触",
+        "cauGoc": "他们经常通过电话 jīechù 交流。",
+        "options": [
+            "接着",
+            "接促",
+            "接处",
+            "接触",
+        ]
+    },
+    {
+        "correctAnswer": "闯荡",
+        "cauGoc": "他决定去大城市 chuǎngdàng，寻找更多的机会。",
+        "options": [
+            "间汤",
+            "闻档",
+            "闯档",
+            "闰荡",
+        ]
+    },
+    {
+        "correctAnswer": "辞职",
+        "cauGoc": "他决定cízhí，去追求自己的梦想。",
+        "options": [
+            "辞取",
+            "辞退",
+            "辞让",
+            "辞职",
+        ]
+    },
+    {
+        "correctAnswer": "聪明",
+        "cauGoc": "他非常 cōngmíng，总能迅速解决问题。",
+        "options": [
+            "从明",
+            "葱鸣",
+            "聪铭",
+            "聪明",
+        ]
+    },
+    {
+        "correctAnswer": "脆弱",
+        "cauGoc": "她的心灵非常 cuìruò，需要更多的关爱。",
+        "options": [
+            "翠弱",
+            "脆落",
+            "摧弱",
+            "脆弱",
+        ]
+    },
+    {
+        "correctAnswer": "发呆",
+        "cauGoc": "他坐在窗边，一直 fādāi。",
+        "options": [
+            "发杳",
+            "伐待",
+            "发呔",
+            "发呆",
+        ]
+    },
+    {
+        "correctAnswer": "贷款",
+        "cauGoc": "他最近需要一笔钱，所以决定去银行 dàikuǎn。",
+        "options": [
+            "贷欺",
+            "货欺",
+            "贷欺",
+            "贷款",
+        ]
+    },
+    {
+        "correctAnswer": "胆量",
+        "cauGoc": "他鼓起 dǎnliàng，向老板提出了加薪的请求。",
+        "options": [
+            "胆亮",
+            "但量",
+            "担梁",
+            "胆量",
+        ]
+    },
+    {
+        "correctAnswer": "元旦",
+        "cauGoc": "我们全家一起庆祝 yuándàn。",
+        "options": [
+            "元但",
+            "元胆",
+            "元旦",
+            "元担",
+        ]
+    },
+    {
+        "correctAnswer": "弹奏",
+        "cauGoc": "他每天晚上都会 tánzòu 钢琴。",
+        "options": [
+            "弹凑",
+            "谈揍",
+            "惮奏",
+            "弹奏",
+        ]
+    },
+    {
+        "correctAnswer": "挡住",
+        "cauGoc": "他试图 dǎngzhù 门口，不让任何人进入。",
+        "options": [
+            "档柱",
+            "当住",
+            "党筑",
+            "挡住",
+        ]
+    },
+    {
+        "correctAnswer": "道德",
+        "cauGoc": "他始终坚守着 dàodé 的底线。",
+        "options": [
+            "导得",
+            "到德",
+            "道得",
+            "道德",
+        ]
+    },
+    {
+        "correctAnswer": "丢失",
+        "cauGoc": "我的钱包 diūshī 了，里面有很多重要的证件。",
+        "options": [
+            "去尖",
+            "太夫",
+            "丢失",
+            "大央",
+        ]
+    },
+    {
+        "correctAnswer": "冷冻",
+        "cauGoc": "为了保持新鲜，这些食物需要 lěngdòng 保存。",
+        "options": [
+            "冷栋",
+            "冷东",
+            "棱冻",
+            "冷冻",
+        ]
+    },
+    {
+        "correctAnswer": "山洞",
+        "cauGoc": "孩子们在 shāndòng 里探险，发现了很多有趣的石头。",
+        "options": [
+            "山桐",
+            "汕峒",
+            "删侗",
+            "山洞",
+        ]
+    },
+    {
+        "correctAnswer": "病毒",
+        "cauGoc": "最近，很多人因为 bìngdú 感染而生病了。",
+        "options": [
+            "病莓",
+            "病疾",
+            "病莓",
+            "病毒",
+        ]
+    },
+    {
+        "correctAnswer": "堆积",
+        "cauGoc": "房间里 dūijī 了很多旧书和杂物。",
+        "options": [
+            "堆集",
+            "推积",
+            "椎圾",
+            "堆积",
+        ]
+    },
+    {
+        "correctAnswer": "吨位",
+        "cauGoc": "这艘船的 dūnwèi 达到了惊人的数字。",
+        "options": [
+            "炖味",
+            "顿立",
+            "钝卫",
+            "吨位",
+        ]
+    },
+    {
+        "correctAnswer": "盾牌",
+        "cauGoc": "士兵们手持 dùnpái，勇敢地冲向战场。",
+        "options": [
+            "遁派",
+            "盾牌",
+            "顿排",
+            "钝拍",
+        ]
+    },
+    {
+        "correctAnswer": "花朵",
+        "cauGoc": "春天来了，公园里的 huāduǒ 都盛开了。",
+        "options": [
+            "化朵",
+            "华朶",
+            "花朶",
+            "花朵",
+        ]
+    },
+    {
+        "correctAnswer": "躲避",
+        "cauGoc": "为了躲避 yǔshuǐ，他跑进了路边的商店。",
+        "options": [
+            "跺壁",
+            "躲辟",
+            "剁避",
+            "躲避",
+        ]
+    },
+    {
+        "correctAnswer": "尔后",
+        "cauGoc": "他完成了工作，ěr hòu 就离开了办公室。",
+        "options": [
+            "尔候",
+            "耳后",
+            "尔后",
+            "尔厚",
+        ]
+    },
+    {
+        "correctAnswer": "缺乏",
+        "cauGoc": "这个项目因为资金 quēfá 而被迫暂停。",
+        "options": [
+            "却伐",
+            "雀乏",
+            "缺阀",
+            "缺乏",
+        ]
+    },
+    {
+        "correctAnswer": "罚款",
+        "cauGoc": "他因为违反交通规则被 fákuǎn 了。",
+        "options": [
+            "罚锾",
+            "筏款",
+            "伐款",
+            "罚款",
+        ]
+    },
+    {
+        "correctAnswer": "繁华",
+        "cauGoc": "这座城市在夜晚显得格外 fánhuá。",
+        "options": [
+            "烦花",
+            "凡华",
+            "繁桦",
+            "繁华",
+        ]
+    },
+    {
+        "correctAnswer": "返回",
+        "cauGoc": "他决定 fǎnhuí 家乡，开始新的生活。",
+        "options": [
+            "返囬",
+            "反回",
+            "返迴",
+            "返回",
+        ]
+    },
+    {
+        "correctAnswer": "泛滥",
+        "cauGoc": "由于管理不善，这片区域的垃圾 fànlàn 成灾。",
+        "options": [
+            "泛烂",
+            "范滥",
+            "泛滥",
+            "范烂",
+        ]
+    },
+	    {
+        "correctAnswer": "模仿",
+        "cauGoc": "孩子们喜欢 mónɡfǎnɡ 大人的行为。",
+        "options": [
+            "摸访",
+            "模访",
+            "摹仿",
+            "模仿",
+        ]
+    },
+    {
+        "correctAnswer": "疯狂",
+        "cauGoc": "他 fēngkuáng 地奔跑着，仿佛世界都在他脚下。",
+        "options": [
+            "风逛",
+            "蜂况",
+            "疯矿",
+            "疯狂",
+        ]
+    },
+    {
+        "correctAnswer": "皮肤",
+        "cauGoc": "她的 pífū 非常光滑细腻。",
+        "options": [
+            "皮夫",
+            "疲扶",
+            "披浮",
+            "皮肤",
+        ]
+    },
+    {
+        "correctAnswer": "扶持",
+        "cauGoc": "在困难时期，朋友们互相 fúchí，共同渡过难关。",
+        "options": [
+            "扶技",
+            "挟持",
+            "抚持",
+            "扶持",
+        ]
+    },
+    {
+        "correctAnswer": "幅度",
+        "cauGoc": "这次工资调整的 fúdù 很大，大家都非常高兴。",
+        "options": [
+            "蝠度",
+            "拂渡",
+            "伏杜",
+            "幅度",
+        ]
+    },
+    {
+        "correctAnswer": "辅助",
+        "cauGoc": "在团队项目中，他负责 fǔzhù 工作。",
+        "options": [
+            "辐助",
+            "俯助",
+            "抚助",
+            "辅助",
+        ]
+    },
+    {
+        "correctAnswer": "师傅",
+        "cauGoc": "我的 shīfu 教会了我很多技能。",
+        "options": [
+            "师付",
+            "帅父",
+            "诗夫",
+            "师傅",
+        ]
+    },
+    {
+        "correctAnswer": "纲领",
+        "cauGoc": "这份文件的 gānglǐng 部分非常重要。",
+        "options": [
+            "刚领",
+            "钢领",
+            "纲令",
+            "纲领",
+        ]
+    },
+    {
+        "correctAnswer": "钢铁",
+        "cauGoc": "这座大桥是用 gāngtiě 建造的。",
+        "options": [
+            "钢钱",
+            "铜铁",
+            "钢铁",
+            "钢跌",
+        ]
+    },
+    {
+        "correctAnswer": "蛋糕",
+        "cauGoc": "她生日那天，朋友们为她准备了一个漂亮的 dàngāo。",
+        "options": [
+            "蛋羔",
+            "旦糕",
+            "但高",
+            "蛋糕",
+        ]
+    },
+    {
+        "correctAnswer": "搞定",
+        "cauGoc": "这个问题终于被 gǎodìng 了。",
+        "options": [
+            "搞订",
+            "稿定",
+            "高定",
+            "搞定",
+        ]
+    },
+    {
+        "correctAnswer": "革命",
+        "cauGoc": "在历史的进程中，gémìng 是推动社会进步的重要力量。",
+        "options": [
+            "革鸣",
+            "隔命",
+            "格名",
+            "革命",
+        ]
+    },
+    {
+        "correctAnswer": "沟通",
+        "cauGoc": "他们通过电话 gōutōng 解决了问题。",
+        "options": [
+            "沟涌",
+            "构通",
+            "购痛",
+            "沟通",
+        ]
+    },
+    {
+        "correctAnswer": "估计",
+        "cauGoc": "他 gūjì 这次旅行需要花费一万元。",
+        "options": [
+            "姑记",
+            "古几",
+            "固寄",
+            "估计",
+        ]
+    },
+    {
+        "correctAnswer": "鼓励",
+        "cauGoc": "老师经常 gǔlì 我们勇敢尝试新事物。",
+        "options": [
+            "鼓厉",
+            "股力",
+            "古利",
+            "鼓励",
+        ]
+    },
+    {
+        "correctAnswer": "冠军",
+        "cauGoc": "他在比赛中表现出色，最终获得了 guànjūn。",
+        "options": [
+            "贯君",
+            "冠均",
+            "惯军",
+            "冠军",
+        ]
+    },
+    {
+        "correctAnswer": "鬼魂",
+        "cauGoc": "传说中，那座古堡里经常有 guǐhún 出没。",
+        "options": [
+            "槐魄",
+            "魅瑰",
+            "愧瑰",
+            "鬼魂",
+        ]
+    },
+    {
+        "correctAnswer": "衣柜",
+        "cauGoc": "她的 yīguì 里挂满了漂亮的衣服。",
+        "options": [
+            "衣拒",
+            "依柜",
+            "衣柜",
+            "依拒",
+        ]
+    },
+    {
+        "correctAnswer": "滚动",
+        "cauGoc": "球在地上 gǔndòng 着，越滚越远。",
+        "options": [
+            "混动",
+            "滚劫",
+            "辊洞",
+            "滚动",
+        ]
+    },
+    {
+        "correctAnswer": "锅巴",
+        "cauGoc": "我最喜欢吃妈妈做的 guōbā。",
+        "options": [
+            "锅爸",
+            "国吧",
+            "郭扒",
+            "锅巴",
+        ]
+    },
+    {
+        "correctAnswer": "汗水",
+        "cauGoc": "他跑完马拉松后，满脸都是 hànshuǐ。",
+        "options": [
+            "汘水",
+            "汉水",
+            "汁水",
+            "汗水",
+        ]
+    },
+    {
+        "correctAnswer": "豪迈",
+        "cauGoc": "他的性格非常 háomài，从不拘小节。",
+        "options": [
+            "毫迈",
+            "豪卖",
+            "耗迈",
+            "豪迈",
+        ]
+    },
+    {
+        "correctAnswer": "核心",
+        "cauGoc": "这个项目的 héxīn 是提高效率。",
+        "options": [
+            "河信",
+            "贺心",
+            "合新",
+            "核心",
+        ]
+    },
+    {
+        "correctAnswer": "盒子",
+        "cauGoc": "她把礼物放进 hézi 里。",
+        "options": [
+            "合子",
+            "核子",
+            "何字",
+            "盒子",
+        ]
+    },
+    {
+        "correctAnswer": "祝贺",
+        "cauGoc": "在这个特别的日子里，我们向他表示 zhùhè。",
+        "options": [
+            "祝河",
+            "祝和",
+            "祝荷",
+            "祝贺",
+        ]
+    },
+    {
+        "correctAnswer": "仇恨",
+        "cauGoc": "他们之间的 chóuhèn 已经持续了很多年。",
+        "options": [
+            "愁很",
+            "酬恨",
+            "稠很",
+            "仇恨",
+        ]
+    },
+    {
+        "correctAnswer": "猴子",
+        "cauGoc": "动物园里的 hóuzi 非常调皮。",
+        "options": [
+            "候子",
+            "喉子",
+            "猴仔",
+            "猴子",
+        ]
+    },
+    {
+        "correctAnswer": "胡说",
+        "cauGoc": "他总是在课堂上 húshuō 八道，让老师很生气。",
+        "options": [
+            "糊说",
+            "湖说",
+            "胡话",
+            "胡说",
+        ]
+    },
+    {
+        "correctAnswer": "胡涂",
+        "cauGoc": "他做事总是 hútu，让人很不放心。",
+        "options": [
+            "糊塗",
+            "胡涂",
+            "糊图",
+            "胡图",
+        ]
+    },
+    {
+        "correctAnswer": "老虎",
+        "cauGoc": "森林里有一只 lǎohǔ。",
+        "options": [
+            "老虑",
+            "考虎",
+            "老虚",
+            "老虎",
+        ]
+    },
+    {
+        "correctAnswer": "滑动",
+        "cauGoc": "在冰面上，他轻松地 huádòng 着。",
+        "options": [
+            "滑冻",
+            "滑东",
+            "滑洞",
+            "滑动",
+        ]
+    },
+    {
+        "correctAnswer": "慌张",
+        "cauGoc": "听到这个消息，他 huāngzhāng 地跑出了房间。",
+        "options": [
+            "荒账",
+            "谎章",
+            "惶张",
+            "慌张",
+        ]
+    },
+    {
+        "correctAnswer": "灰尘",
+        "cauGoc": "房间里到处都是 huīchén，需要好好打扫一下。",
+        "options": [
+            "灰尖",
+            "灰尖",
+            "灰坐",
+            "灰尘",
+        ]
+    },
+    {
+        "correctAnswer": "恢复",
+        "cauGoc": "经过一段时间的治疗，他的健康逐渐 huīfù 了。",
+        "options": [
+            "灰复",
+            "挥覆",
+            "恢腹",
+            "恢复",
+        ]
+    },
+    {
+        "correctAnswer": "后悔",
+        "cauGoc": "他 hòuhuǐ 没有早点做出决定。",
+        "options": [
+            "后诲",
+            "厚恢",
+            "候悔",
+            "后悔",
+        ]
+    },
+    {
+        "correctAnswer": "优惠",
+        "cauGoc": "这家商店正在搞活动，很多商品都有 yōuhuì。",
+        "options": [
+            "优会",
+            "忧惠",
+            "尤汇",
+            "优惠",
+        ]
+    },
+    {
+        "correctAnswer": "打击",
+        "cauGoc": "政府决定 dǎjī 非法活动，以维护社会秩序。",
+        "options": [
+            "打积",
+            "达击",
+            "打激",
+            "打击",
+        ]
+    },
+    {
+        "correctAnswer": "肌肉",
+        "cauGoc": "他每天坚持锻炼，以增强自己的 jīròu。",
+        "options": [
+            "饥肉",
+            "肌内",
+            "肌月",
+            "肌肉",
+        ]
+    },
+    {
+        "correctAnswer": "编辑",
+        "cauGoc": "他负责 yǎnjí 这本杂志的内容。",
+        "options": [
+            "演籍",
+            "眼集",
+            "编缉",
+            "编辑",
+        ]
+    },
+    {
+        "correctAnswer": "书籍",
+        "cauGoc": "他喜欢阅读各种 shūjí，尤其是历史类的。",
+        "options": [
+            "书藉",
+            "书笈",
+            "书藉",
+            "书籍",
+        ]
+    },
+    {
+        "correctAnswer": "拥挤",
+        "cauGoc": "在高峰时段，地铁里总是 yōngjǐ 不堪。",
+        "options": [
+            "佣挤",
+            "拥济",
+            "涌挤",
+            "拥挤",
+        ]
+    },
+    {
+        "correctAnswer": "夹子",
+        "cauGoc": "他用 jiāzi 夹住了那张纸。",
+        "options": [
+            "夹子",
+            "夫了",
+            "尖予",
+            "失予",
+        ]
+    },
+    {
+        "correctAnswer": "甲方",
+        "cauGoc": "在合同中，jiǎfāng 需要承担更多的责任。",
+        "options": [
+            "假方",
+            "贾芳",
+            "甲万",
+            "甲方",
+        ]
+    },
+    {
+        "correctAnswer": "驾驶",
+        "cauGoc": "他正在学习如何 jiàshǐ 汽车。",
+        "options": [
+            "架驶",
+            "驾使",
+            "架使",
+            "驾驶",
+        ]
+    },
+    {
+        "correctAnswer": "肩膀",
+        "cauGoc": "他用力拍了拍自己的 jiānbǎng，表示决心。",
+        "options": [
+            "肩榜",
+            "臂膀",
+            "肩旁",
+            "肩膀",
+        ]
+    },
+    {
+        "correctAnswer": "艰难",
+        "cauGoc": "在 jīnnán 的岁月里，他们始终没有放弃希望。",
+        "options": [
+            "艰男",
+            "紧难",
+            "银难",
+            "艰难",
+        ]
+    },
+    {
+        "correctAnswer": "剪刀",
+        "cauGoc": "她用 jiǎndāo 剪开了包装纸。",
+        "options": [
+            "箭刀",
+            "简到",
+            "剑道",
+            "剪刀",
+        ]
+    },
+    {
+        "correctAnswer": "键盘",
+        "cauGoc": "他正在用 jiànpán 打字。",
+        "options": [
+            "健盘",
+            "鉴盼",
+            "剑攀",
+            "键盘",
+        ]
+    },
+    {
+        "correctAnswer": "郊区",
+        "cauGoc": "周末我们打算去 jiāoqū 野餐。",
+        "options": [
+            "交区",
+            "较区",
+            "胶区",
+            "郊区",
+        ]
+    },
+    {
+        "correctAnswer": "胶水",
+        "cauGoc": "他用 jiāoshuǐ 把两张纸粘在了一起。",
+        "options": [
+            "胶水",
+            "较水",
+            "绞水",
+            "皎水",
+        ]
+    },
+    {
+        "correctAnswer": "戒指",
+        "cauGoc": "她手上戴着一枚漂亮的 jièzhi。",
+        "options": [
+            "介指",
+            "芥止",
+            "界志",
+            "戒指",
+        ]
+    },
+    {
+        "correctAnswer": "届时",
+        "cauGoc": "jìshí 我们将举行一场盛大的庆祝活动。",
+        "options": [
+            "既时",
+            "记实",
+            "即时",
+            "届时",
+        ]
+    },
+    {
+        "correctAnswer": "竞争",
+        "cauGoc": "在激烈的 jìngzhēng 中，他展现出了非凡的才能。",
+        "options": [
+            "竟争",
+            "敬证",
+            "镜挣",
+            "竞争",
+        ]
+    },
+    {
+        "correctAnswer": "尊敬",
+        "cauGoc": "我们要 zūnjìng 长辈，这是中华民族的传统美德。",
+        "options": [
+            "遵敬",
+            "尊镜",
+            "尊警",
+            "尊敬",
+        ]
+    },
+    {
+        "correctAnswer": "拒绝",
+        "cauGoc": "他 jùjué 了朋友的邀请。",
+        "options": [
+            "距决",
+            "拒决",
+            "巨决",
+            "拒绝",
+        ]
+    },
+    {
+        "correctAnswer": "俱全",
+        "cauGoc": "这家餐厅的菜品种类 jùquán，应有尽有。",
+        "options": [
+            "具全",
+            "具泉",
+            "惧全",
+            "俱全",
+        ]
+    },
+    {
+        "correctAnswer": "军队",
+        "cauGoc": "他加入了 jūnduì，开始了新的生活。",
+        "options": [
+            "均队",
+            "君对",
+            "军对",
+            "军队",
+        ]
+    },
+    {
+        "correctAnswer": "烤肉",
+        "cauGoc": "周末我们一起去吃 kǎoròu。",
+        "options": [
+            "考内",
+            "烤内",
+            "拷肉",
+            "烤肉",
+        ]
+    },
+    {
+        "correctAnswer": "颗粒",
+        "cauGoc": "这种新型材料由微小的 kēlì 组成，具有极高的强度。",
+        "options": [
+            "科立",
+            "颗利",
+            "棵力",
+            "颗粒",
+        ]
+    },
+    {
+        "correctAnswer": "咳嗽",
+        "cauGoc": "他昨晚一直 késou，整夜都没睡好。",
+        "options": [
+            "喝嗽",
+            "咳漱",
+            "咯嗽",
+            "咳嗽",
+        ]
+    },
+	    {
+        "correctAnswer": "肯定",
+        "cauGoc": "他对这个决定非常 kěndìng。",
+        "options": [
+            "肯订",
+            "恳定",
+            "啃定",
+            "肯定",
+        ]
+    },
+    {
+        "correctAnswer": "控制",
+        "cauGoc": "他努力 kòngzhì 自己的情绪。",
+        "options": [
+            "控治",
+            "空制",
+            "恐持",
+            "控制",
+        ]
+    },
+    {
+        "correctAnswer": "仓库",
+        "cauGoc": "公司新建的 cāngkù 已经投入使用。",
+        "options": [
+            "仓佰",
+            "仑库",
+            "仓厍",
+            "仓库",
+        ]
+    },
+    {
+        "correctAnswer": "款式",
+        "cauGoc": "这件衣服的 kuǎnshì 非常新颖。",
+        "options": [
+            "款识",
+            "款试",
+            "欵式",
+            "款式",
+        ]
+    },
+    {
+        "correctAnswer": "疯狂",
+        "cauGoc": "他 fēngkuáng 地追求自己的梦想。",
+        "options": [
+            "峰况",
+            "疯况",
+            "风狂",
+            "疯狂",
+        ]
+    },
+    {
+        "correctAnswer": "亏损",
+        "cauGoc": "公司今年 kūisǔn 严重，需要采取措施扭转局面。",
+        "options": [
+            "亏捐",
+            "亏捐",
+            "亏捐",
+            "亏损",
+        ]
+    },
+    {
+        "correctAnswer": "浏览",
+        "cauGoc": "他每天都会 liúlán 新闻网站，了解最新的时事动态。",
+        "options": [
+            "浏滥",
+            "流览",
+            "留拦",
+            "浏览",
+        ]
+    },
+    {
+        "correctAnswer": "烂漫",
+        "cauGoc": "春天里，花儿开得 lànmàn 无比。",
+        "options": [
+            "滥慢",
+            "澜蔓",
+            "烂漫",
+            "澜漫",
+        ]
+    },
+    {
+        "correctAnswer": "明朗",
+        "cauGoc": "今天的天气非常 mínglǎng，适合外出。",
+        "options": [
+            "明郎",
+            "名朗",
+            "冥浪",
+            "明朗",
+        ]
+    },
+    {
+        "correctAnswer": "劳动",
+        "cauGoc": "他每天辛勤地 láodòng，为了家庭的幸福。",
+        "options": [
+            "劳劝",
+            "劳劫",
+            "劳劫",
+            "劳动",
+        ]
+    },
+    {
+        "correctAnswer": "梨子",
+        "cauGoc": "她最喜欢吃的水果是 lízi。",
+        "options": [
+            "梨子",
+            "梨了",
+            "犁子",
+            "梨人",
+        ]
+    },
+    {
+        "correctAnswer": "玻璃",
+        "cauGoc": "窗户上的 bōli 被阳光照得闪闪发亮。",
+        "options": [
+            "波梨",
+            "玻梨",
+            "波理",
+            "玻璃",
+        ]
+    },
+    {
+        "correctAnswer": "厉害",
+        "cauGoc": "他的乒乓球技术真 lìhai。",
+        "options": [
+            "历害",
+            "厉海",
+            "利亥",
+            "厉害",
+        ]
+    },
+    {
+        "correctAnswer": "鼓励",
+        "cauGoc": "老师经常 gǔlì 我们勇敢尝试新事物。",
+        "options": [
+            "故励",
+            "鼓厉",
+            "古力",
+            "鼓励",
+        ]
+    },
+    {
+        "correctAnswer": "怜悯",
+        "cauGoc": "他心中充满了 liánmǐn，决定帮助那个可怜的孩子。",
+        "options": [
+            "怜闵",
+            "怜愍",
+            "怜悯",
+            "怜敏",
+        ]
+    },
+    {
+        "correctAnswer": "窗帘",
+        "cauGoc": "她拉开 chuānglián，让阳光照进房间。",
+        "options": [
+            "窗廉",
+            "闯莲",
+            "疮恋",
+            "窗帘",
+        ]
+    },
+    {
+        "correctAnswer": "恋爱",
+        "cauGoc": "他们开始了甜蜜的 liàn'ài。",
+        "options": [
+            "恋哎",
+            "怜艾",
+            "练哀",
+            "恋爱",
+        ]
+    },
+    {
+        "correctAnswer": "邻居",
+        "cauGoc": "我的 línjū 非常友好，经常帮我照顾宠物。",
+        "options": [
+            "邻惧",
+            "临居",
+            "邻驹",
+            "邻居",
+        ]
+    },
+    {
+        "correctAnswer": "铃声",
+        "cauGoc": "清晨，我被 línɡshēnɡ 吵醒了。",
+        "options": [
+            "铃省",
+            "钤声",
+            "铃声",
+            "领圣",
+        ]
+    },
+    {
+        "correctAnswer": "年龄",
+        "cauGoc": "他的 niánlíng 已经不小了。",
+        "options": [
+            "年领",
+            "年邻",
+            "年令",
+            "年龄",
+        ]
+    },
+    {
+        "correctAnswer": "命令",
+        "cauGoc": "他接到了上级的 mìnglìng，立即行动。",
+        "options": [
+            "鸣另",
+            "名伶",
+            "命领",
+            "命令",
+        ]
+    },
+    {
+        "correctAnswer": "漏洞",
+        "cauGoc": "这个计划有一个明显的 lòudòng，需要及时修补。",
+        "options": [
+            "漏动",
+            "露洞",
+            "楼栋",
+            "漏洞",
+        ]
+    },
+    {
+        "correctAnswer": "逻辑",
+        "cauGoc": "他的 lóuji 思维非常清晰。",
+        "options": [
+            "逻辑",
+            "逻缉",
+            "逻缉",
+            "逻辑",
+        ]
+    },
+    {
+        "correctAnswer": "骂人",
+        "cauGoc": "他因为生气而 màrén，这是不对的。",
+        "options": [
+            "码人",
+            "蚂人",
+            "妈人",
+            "骂人",
+        ]
+    },
+    {
+        "correctAnswer": "漫长",
+        "cauGoc": "在 màncháng 的旅途中，我们终于到达了目的地。",
+        "options": [
+            "慢怅",
+            "漫帐",
+            "曼长",
+            "漫长",
+        ]
+    },
+    {
+        "correctAnswer": "矛盾",
+        "cauGoc": "他们的观点存在 máodùn。",
+        "options": [
+            "茅盾",
+            "矛遁",
+            "茂盾",
+            "矛盾",
+        ]
+    },
+    {
+        "correctAnswer": "贸易",
+        "cauGoc": "两国之间的 màoyì 关系越来越紧密。",
+        "options": [
+            "冒易",
+            "茂议",
+            "帽意",
+            "贸易",
+        ]
+    },
+    {
+        "correctAnswer": "面貌",
+        "cauGoc": "他的 miànmào 给人一种非常亲切的感觉。",
+        "options": [
+            "面猫",
+            "面冒",
+            "面帽",
+            "面貌",
+        ]
+    },
+    {
+        "correctAnswer": "煤矿",
+        "cauGoc": "这个地区的 méikuàng 资源非常丰富。",
+        "options": [
+            "煤旷",
+            "煤矿",
+            "煤框",
+            "煤匡",
+        ]
+    },
+    {
+        "correctAnswer": "睡眠",
+        "cauGoc": "为了保持健康，每天需要保证充足的 shuìmián。",
+        "options": [
+            "睢眠",
+            "睡瞑",
+            "睡睏",
+            "睡眠",
+        ]
+    },
+    {
+        "correctAnswer": "秒杀",
+        "cauGoc": "这款新手机一上市就被消费者们 miǎoshā 了。",
+        "options": [
+            "抄杀",
+            "妙杀",
+            "砂秒",
+            "秒杀",
+        ]
+    },
+    {
+        "correctAnswer": "敏感",
+        "cauGoc": "他对这个话题非常 mǐngǎn。",
+        "options": [
+            "敏干",
+            "抿感",
+            "悯敢",
+            "敏感",
+        ]
+    },
+    {
+        "correctAnswer": "磨擦",
+        "cauGoc": "在物理学中，mócā 是物体表面之间的阻力。",
+        "options": [
+            "磨擦",
+            "摩挲",
+            "磨磋",
+            "摩搓",
+        ]
+    },
+    {
+        "correctAnswer": "沙漠",
+        "cauGoc": "探险队在 shāmò 中迷失了方向。",
+        "options": [
+            "沙漠",
+            "沙莫",
+            "沙漠",
+            "沙漠",
+        ]
+    },
+    {
+        "correctAnswer": "幕后",
+        "cauGoc": "这部电影的 mùhòu 制作团队非常专业。",
+        "options": [
+            "慕后",
+            "暮候",
+            "募侯",
+            "幕后",
+        ]
+    },
+    {
+        "correctAnswer": "无奈",
+        "cauGoc": "面对这种情况，他 wúnài 地摇了摇头。",
+        "options": [
+            "无耐",
+            "毋奈",
+            "无捺",
+            "无奈",
+        ]
+    },
+    {
+        "correctAnswer": "耐心",
+        "cauGoc": "他 pàixīn 地等待了整整一个小时。",
+        "options": [
+            "怕心",
+            "拍心",
+            "排欣",
+            "耐心",
+        ]
+    },
+    {
+        "correctAnswer": "偶尔",
+        "cauGoc": "他 óu'ěr 会去公园散步。",
+        "options": [
+            "偶尔",
+            "耦尔",
+            "偶耳",
+            "藕尔",
+        ]
+    },
+    {
+        "correctAnswer": "陪伴",
+        "cauGoc": "在困难的时候，朋友们的 péibàn 让我感到温暖。",
+        "options": [
+            "倍伴",
+            "培拌",
+            "赔半",
+            "陪伴",
+        ]
+    },
+    {
+        "correctAnswer": "赔偿",
+        "cauGoc": "公司决定 péicháng 所有受影响的客户。",
+        "options": [
+            "赔赏",
+            "陪尝",
+            "倍偿",
+            "赔偿",
+        ]
+    },
+    {
+        "correctAnswer": "喷泉",
+        "cauGoc": "公园里的 pēnquán 吸引了许多游客。",
+        "options": [
+            "喷全",
+            "愤泉",
+            "喷泉",
+            "愤全",
+        ]
+    },
+    {
+        "correctAnswer": "盆地",
+        "cauGoc": "这片 péndì 非常适合种植农作物。",
+        "options": [
+            "盘地",
+            "盆池",
+            "盆低",
+            "盆地",
+        ]
+    },
+    {
+        "correctAnswer": "披风",
+        "cauGoc": "他穿着一件帅气的 pīfēng 走进了房间。",
+        "options": [
+            "被风",
+            "皮凤",
+            "披凤",
+            "披风",
+        ]
+    },
+    {
+        "correctAnswer": "脾气",
+        "cauGoc": "他的 píqì 很暴躁，容易发火。",
+        "options": [
+            "疲气",
+            "披气",
+            "皮气",
+            "脾气",
+        ]
+    },
+    {
+        "correctAnswer": "匹配",
+        "cauGoc": "这个软件需要与硬件 pǐpèi 才能正常运行。",
+        "options": [
+            "批配",
+            "屁配",
+            "批佩",
+            "匹配",
+        ]
+    },
+    {
+        "correctAnswer": "欺骗",
+        "cauGoc": "他试图 qīpiàn 大家，但最终被揭穿了。",
+        "options": [
+            "欺骟",
+            "期骗",
+            "欺骜",
+            "欺骗",
+        ]
+    },
+    {
+        "correctAnswer": "拼搏",
+        "cauGoc": "为了实现梦想，他一直在 pīnbó。",
+        "options": [
+            "拼博",
+            "频搏",
+            "品膊",
+            "拼搏",
+        ]
+    },
+    {
+        "correctAnswer": "频率",
+        "cauGoc": "他调整了设备的 pínlǜ，使其工作更加稳定。",
+        "options": [
+            "濒率",
+            "频绿",
+            "贫律",
+            "频率",
+        ]
+    },
+    {
+        "correctAnswer": "凭藉",
+        "cauGoc": "他 píngjiè 自己的努力获得了成功。",
+        "options": [
+            "评借",
+            "屏藉",
+            "凭藉",
+            "平接",
+        ]
+    },
+    {
+        "correctAnswer": "泼水",
+        "cauGoc": "节日里，人们用 pōshuǐ 的方式互相祝福。",
+        "options": [
+            "拨水",
+            "波水",
+            "泼水",
+            "泊水",
+        ]
+    },
+    {
+        "correctAnswer": "葡萄",
+        "cauGoc": "夏天到了，我最喜欢吃 pútao。",
+        "options": [
+            "葡陶",
+            "葡淘",
+            "葡萄",
+            "葡桃",
+        ]
+    },
+    {
+        "correctAnswer": "启动",
+        "cauGoc": "我们需要在明天早上 qǐdòng 新的项目。",
+        "options": [
+            "起栋",
+            "企冻",
+            "岂洞",
+            "启动",
+        ]
+    },
+    {
+        "correctAnswer": "放弃",
+        "cauGoc": "在困难面前，他选择了 fàngqì。",
+        "options": [
+            "放气",
+            "放齐",
+            "方弃",
+            "放弃",
+        ]
+    },
+    {
+        "correctAnswer": "签约",
+        "cauGoc": "双方决定在明天正式 qiānyuē。",
+        "options": [
+            "千悦",
+            "牵跃",
+            "签阅",
+            "签约",
+        ]
+    },
+    {
+        "correctAnswer": "欠债",
+        "cauGoc": "他因为投资失败，现在欠下了很多 qiànzhài。",
+        "options": [
+            "次债",
+            "欢债",
+            "饮债",
+            "欠债",
+        ]
+    },
+    {
+        "correctAnswer": "枪支",
+        "cauGoc": "警方在犯罪现场发现了多支 qiāngzhī。",
+        "options": [
+            "抢支",
+            "枪枝",
+            "抢枝",
+            "枪支",
+        ]
+    },
+    {
+        "correctAnswer": "抢劫",
+        "cauGoc": "他因为参与 qiǎngjié 被警方逮捕。",
+        "options": [
+            "抢却",
+            "枪劫",
+            "强结",
+            "抢劫",
+        ]
+    },
+    {
+        "correctAnswer": "悄悄",
+        "cauGoc": "他 qiāoqiāo 地走进了房间，不想打扰任何人。",
+        "options": [
+            "俏俏",
+            "稍稍",
+            "峭峭",
+            "悄悄",
+        ]
+    },
+    {
+        "correctAnswer": "敲门",
+        "cauGoc": "他轻轻地 qiāomén，等待回应。",
+        "options": [
+            "巧们",
+            "翘闷",
+            "窍门",
+            "敲门",
+        ]
+    },
+    {
+        "correctAnswer": "瞧见",
+        "cauGoc": "他 qiáojiàn 了一只小鸟飞过。",
+        "options": [
+            "瞧现",
+            "瞧贝",
+            "瞧见",
+            "瞧视",
+        ]
+    },
+	    {
+        "correctAnswer": "钢琴",
+        "cauGoc": "她每天都会练习 gāngqín，希望有一天能成为钢琴家。",
+        "options": [
+            "钢钤",
+            "钢钦",
+            "钢琴",
+            "钢鈙",
+        ]
+    },
+    {
+        "correctAnswer": "勤奮",
+        "cauGoc": "他每天都很 qínfèn 地学习。",
+        "options": [
+            "勤勉",
+            "勤力",
+            "勤奮",
+            "勤勞",
+        ]
+    },
+    {
+        "correctAnswer": "歌曲",
+        "cauGoc": "她喜欢听 gēqǔ 来放松心情。",
+        "options": [
+            "哥取",
+            "戈曲",
+            "歌取",
+            "歌曲",
+        ]
+    },
+    {
+        "correctAnswer": "劝告",
+        "cauGoc": "他多次 quàngào 我，但我没有听从。",
+        "options": [
+            "劝诰",
+            "欢诰",
+            "欢告",
+            "劝告",
+        ]
+    },
+    {
+        "correctAnswer": "感染",
+        "cauGoc": "这种病毒很容易 gǎnrǎn 到其他人。",
+        "options": [
+            "感然",
+            "敢染",
+            "感燃",
+            "感染",
+        ]
+    },
+    {
+        "correctAnswer": "打扰",
+        "cauGoc": "请不要 dǎrǎo 他，他正在工作。",
+        "options": [
+            "打忧",
+            "打拢",
+            "打绕",
+            "打扰",
+        ]
+    },
+    {
+        "correctAnswer": "绕道",
+        "cauGoc": "由于前方施工，我们不得不 ràodào 行驶。",
+        "options": [
+            "绕边",
+            "绕远",
+            "绕路",
+            "绕道",
+        ]
+    },
+    {
+        "correctAnswer": "忍耐",
+        "cauGoc": "在困难面前，他学会了 rěnnài。",
+        "options": [
+            "忍奈",
+            "忍耐",
+            "认耐",
+            "认奈",
+        ]
+    },
+    {
+        "correctAnswer": "扔掉",
+        "cauGoc": "他把旧书 rēngdiào 了。",
+        "options": [
+            "扔吊",
+            "仍掉",
+            "扔仍",
+            "扔掉",
+        ]
+    },
+    {
+        "correctAnswer": "荣誉",
+        "cauGoc": "他为自己的 róngyù 感到无比自豪。",
+        "options": [
+            "荣誊",
+            "容昱",
+            "茸誉",
+            "荣誉",
+        ]
+    },
+    {
+        "correctAnswer": "绒毛",
+        "cauGoc": "小猫的 róngmáo 非常柔软。",
+        "options": [
+            "绒猫",
+            "茸毛",
+            "绒帽",
+            "绒毛",
+        ]
+    },
+    {
+        "correctAnswer": "软件",
+        "cauGoc": "这款 ruǎnjiàn 非常实用，推荐你试试。",
+        "options": [
+            "软健",
+            "阮件",
+            "软见",
+            "软件",
+        ]
+    },
+    {
+        "correctAnswer": "滋润",
+        "cauGoc": "这片土地需要更多的 zīrùn 才能变得肥沃。",
+        "options": [
+            "兹闰",
+            "滋闰",
+            "资润",
+            "滋润",
+        ]
+    },
+    {
+        "correctAnswer": "洒水",
+        "cauGoc": "他每天早上都会在花园里 sǎshuǐ。",
+        "options": [
+            "酒水",
+            "晒水",
+            "洒水",
+            "酒晒",
+        ]
+    },
+    {
+        "correctAnswer": "杀手",
+        "cauGoc": "在电影中，那个 shāshǒu 非常冷酷无情。",
+        "options": [
+            "刹手",
+            "沙首",
+            "煞守",
+            "杀手",
+        ]
+    },
+    {
+        "correctAnswer": "傻瓜",
+        "cauGoc": "他真是个 shǎguā，连这么简单的问题都不会。",
+        "options": [
+            "沙瓜",
+            "纱挂",
+            "傻挂",
+            "傻瓜",
+        ]
+    },
+    {
+        "correctAnswer": "扇子",
+        "cauGoc": "在炎热的夏天，她总是拿着一把 shànzi 扇风。",
+        "options": [
+            "扉子",
+            "扉子",
+            "扉子",
+            "扉子",
+        ]
+    },
+    {
+        "correctAnswer": "稍微",
+        "cauGoc": "他 shāowēi 休息了一会儿，就继续工作了。",
+        "options": [
+            "稍为",
+            "稍微",
+            "梢唯",
+            "稍位",
+        ]
+    },
+    {
+        "correctAnswer": "蛇蝎",
+        "cauGoc": "他心中充满了 shéxiē 般的恶意。",
+        "options": [
+            "蛇歇",
+            "蛇蝎",
+            "蛇歇",
+            "蛇歇",
+        ]
+    },
+    {
+        "correctAnswer": "宿舍",
+        "cauGoc": "他每天放学后都会回到 sùshè 休息。",
+        "options": [
+            "宿含",
+            "素舍",
+            "宿射",
+            "宿舍",
+        ]
+    },
+    {
+        "correctAnswer": "射击",
+        "cauGoc": "他在训练场上练习 shèjī。",
+        "options": [
+            "射机",
+            "社击",
+            "设击",
+            "射击",
+        ]
+    },
+    {
+        "correctAnswer": "摄影",
+        "cauGoc": "他对 shèyǐng 艺术有着浓厚的兴趣。",
+        "options": [
+            "摄影",
+            "涉影",
+            "慑映",
+            "摄映",
+        ]
+    },
+    {
+        "correctAnswer": "伸手",
+        "cauGoc": "他 yánshòu 去拿书架上的书。",
+        "options": [
+            "研寿",
+            "沿守",
+            "伸手",
+            "烟瘦",
+        ]
+    },
+    {
+        "correctAnswer": "剩余",
+        "cauGoc": "这个月的工资除了开销，还剩下一些 shèngyú。",
+        "options": [
+            "盛鱼",
+            "胜余",
+            "剩于",
+            "剩余",
+        ]
+    },
+    {
+        "correctAnswer": "拾取",
+        "cauGoc": "他在沙滩上 shíqǔ 了许多美丽的贝壳。",
+        "options": [
+            "拾取",
+            "抬取",
+            "拾起",
+            "拾去",
+        ]
+    },
+    {
+        "correctAnswer": "驾驶",
+        "cauGoc": "他每天都要 jiàshǐ 汽车去上班。",
+        "options": [
+            "加驶",
+            "架使",
+            "驾使",
+            "驾驶",
+        ]
+    },
+    {
+        "correctAnswer": "装饰",
+        "cauGoc": "这个房间的 zhuāngshì 非常精美。",
+        "options": [
+            "装试",
+            "壮饰",
+            "装市",
+            "装饰",
+        ]
+    },
+    {
+        "correctAnswer": "柿子",
+        "cauGoc": "秋天到了，树上挂满了 shìzi。",
+        "options": [
+            "杮子",
+            "柿干",
+            "柿叶",
+            "柿子",
+        ]
+    },
+    {
+        "correctAnswer": "长寿",
+        "cauGoc": "大家都希望自己能够 chángshòu。",
+        "options": [
+            "长筹",
+            "常寿",
+            "长瘦",
+            "长寿",
+        ]
+    },
+    {
+        "correctAnswer": "瘦弱",
+        "cauGoc": "他的身体看起来非常 shòuruò。",
+        "options": [
+            "痩弱",
+            "瘦礽",
+            "痩礽",
+            "瘦弱",
+        ]
+    },
+    {
+        "correctAnswer": "蔬菜",
+        "cauGoc": "妈妈每天都会去市场买一些 shūcài 回家。",
+        "options": [
+            "蔬采",
+            "疏菜",
+            "叔蔡",
+            "蔬菜",
+        ]
+    },
+    {
+        "correctAnswer": "老鼠",
+        "cauGoc": "晚上，我听到厨房里有 lǎoshǔ 的声音。",
+        "options": [
+            "考署",
+            "老暑",
+            "老鼠",
+            "耄耋",
+        ]
+    },
+    {
+        "correctAnswer": "摔倒",
+        "cauGoc": "他在冰面上不小心 shuāidǎo 了。",
+        "options": [
+            "甩到",
+            "摔例",
+            "率倒",
+            "摔倒",
+        ]
+    },
+    {
+        "correctAnswer": "硕士",
+        "cauGoc": "他正在攻读 shuòshì 学位。",
+        "options": [
+            "硕土",
+            "硕十",
+            "硕示",
+            "硕士",
+        ]
+    },
+    {
+        "correctAnswer": "私人",
+        "cauGoc": "这件事属于 sīrén 事务，不便公开。",
+        "options": [
+            "司人",
+            "丝仁",
+            "思忍",
+            "私人",
+        ]
+    },
+    {
+        "correctAnswer": "搜索",
+        "cauGoc": "他在网上 sōusuǒ 了最新的新闻。",
+        "options": [
+            "收索",
+            "艘所",
+            "搜素",
+            "搜索",
+        ]
+    },
+    {
+        "correctAnswer": "肃静",
+        "cauGoc": "教室里需要保持 sùjìng，以便大家专心学习。",
+        "options": [
+            "肃靖",
+            "萧静",
+            "肃婧",
+            "肃静",
+        ]
+    },
+    {
+        "correctAnswer": "宿舍",
+        "cauGoc": "我们学校的 sùshè 条件非常好。",
+        "options": [
+            "宿社",
+            "素舍",
+            "诉设",
+            "宿舍",
+        ]
+    },
+    {
+        "correctAnswer": "碎片",
+        "cauGoc": "地上到处都是 suìpiàn，小心别踩到。",
+        "options": [
+            "粹片",
+            "碎骗",
+            "粹骗",
+            "碎片",
+        ]
+    },
+    {
+        "correctAnswer": "损失",
+        "cauGoc": "这次事故造成了巨大的 sǔnshī。",
+        "options": [
+            "损矢",
+            "陨失",
+            "殒失",
+            "损失",
+        ]
+    },
+    {
+        "correctAnswer": "索引",
+        "cauGoc": "在图书馆里，他使用 suǒyǐn 查找书籍的位置。",
+        "options": [
+            "锁引",
+            "琐引",
+            "索因",
+            "索引",
+        ]
+    },
+    {
+        "correctAnswer": "锁链",
+        "cauGoc": "他用力拉断了 shuǒliàn，终于逃了出来。",
+        "options": [
+            "锁炼",
+            "销链",
+            "琐连",
+            "锁链",
+        ]
+    },
+    {
+        "correctAnswer": "抬头",
+        "cauGoc": "他 táitóu 看了看天空，发现天气很好。",
+        "options": [
+            "抬问",
+            "拾头",
+            "抬目",
+            "抬头",
+        ]
+    },
+    {
+        "correctAnswer": "坦诚",
+        "cauGoc": "在会议上，他 tǎnchéng 地表达了自己的观点。",
+        "options": [
+            "袒承",
+            "毯城",
+            "坦程",
+            "坦诚",
+        ]
+    },
+    {
+        "correctAnswer": "逃跑",
+        "cauGoc": "他趁人不注意，táopǎo 了。",
+        "options": [
+            "逃泡",
+            "桃跑",
+            "淘炮",
+            "逃跑",
+        ]
+    },
+    {
+        "correctAnswer": "桃花",
+        "cauGoc": "春天来了，公园里的 táohuā 开得非常美丽。",
+        "options": [
+            "逃华",
+            "桃化",
+            "逃花",
+            "桃花",
+        ]
+    },
+    {
+        "correctAnswer": "葡萄",
+        "cauGoc": "她最喜欢吃 pútáo 了。",
+        "options": [
+            "蒲陶",
+            "葡涛",
+            "蒲萄",
+            "葡萄",
+        ]
+    },
+    {
+        "correctAnswer": "客厅",
+        "cauGoc": "我们家的 kètīng 里有一张很大的沙发。",
+        "options": [
+            "客斤",
+            "客听",
+            "客汀",
+            "客厅",
+        ]
+    },
+    {
+        "correctAnswer": "偷窃",
+        "cauGoc": "警方正在调查这起 tōuqiè 案件。",
+        "options": [
+            "偷窍",
+            "愉窃",
+            "偷窃",
+            "愉窍",
+        ]
+    },
+    {
+        "correctAnswer": "呕吐",
+        "cauGoc": "他吃了不干净的食物后，开始 ǒutù 不止。",
+        "options": [
+            "欧图",
+            "偶吐",
+            "呕土",
+            "呕吐",
+        ]
+    },
+    {
+        "correctAnswer": "兔子",
+        "cauGoc": "在田野里，我们看到了一只可爱的 tùzi。",
+        "options": [
+            "免子",
+            "免予",
+            "兔予",
+            "兔子",
+        ]
+    },
+    {
+        "correctAnswer": "托福",
+        "cauGoc": "他正在准备 tōfú 考试。",
+        "options": [
+            "托付",
+            "脱夫",
+            "托服",
+            "托福",
+        ]
+    },
+    {
+        "correctAnswer": "违反",
+        "cauGoc": "他因为 wéifǎn 了公司规定而被警告。",
+        "options": [
+            "围返",
+            "维饭",
+            "伟犯",
+            "违反",
+        ]
+    },
+    {
+        "correctAnswer": "唯一",
+        "cauGoc": "在这个世界上，每个人都是 wéiyī 的。",
+        "options": [
+            "惟衣",
+            "唯伊",
+            "维一",
+            "唯一",
+        ]
+    },
+    {
+        "correctAnswer": "委屈",
+        "cauGoc": "他觉得自己受到了 wěiqu，心里很不舒服。",
+        "options": [
+            "萎曲",
+            "委屈",
+            "伟区",
+            "畏趋",
+        ]
+    },
+    {
+        "correctAnswer": "胃口",
+        "cauGoc": "最近天气炎热，他的 wèikǒu 不太好。",
+        "options": [
+            "冒囗",
+            "味口",
+            "冒口",
+            "胃口",
+        ]
+    },
+    {
+        "correctAnswer": "安慰",
+        "cauGoc": "在朋友遇到困难时，她总是用温暖的话语 ānwèi 他。",
+        "options": [
+            "按慰",
+            "案慰",
+            "鞍慰",
+            "安慰",
+        ]
+    },
+    {
+        "correctAnswer": "卧室",
+        "cauGoc": "他每天都会花很多时间在 wòshì 里看书。",
+        "options": [
+            "沃市",
+            "握式",
+            "窝实",
+            "卧室",
+        ]
+    },
+    {
+        "correctAnswer": "污染",
+        "cauGoc": "这座城市的水源受到了 wūrǎn 的威胁。",
+        "options": [
+            "污然",
+            "泥染",
+            "污燃",
+            "污染",
+        ]
+    },
+    {
+        "correctAnswer": "夕阳",
+        "cauGoc": "我们在海边欣赏着 xīyáng 的美景。",
+        "options": [
+            "昔阳",
+            "希羊",
+            "夕洋",
+            "夕阳",
+        ]
+    },
+	    {
+        "correctAnswer": "分析",
+        "cauGoc": "我们需要对这个问题进行 fēnxī，才能找到解决办法。",
+        "options": [
+            "芬西",
+            "纷悉",
+            "分析",
+            "粉析",
+        ]
+    },
+    {
+        "correctAnswer": "熟悉",
+        "cauGoc": "他对这个地方非常 shúxī。",
+        "options": [
+            "塾悉",
+            "熟希",
+            "熟息",
+            "熟悉",
+        ]
+    },
+    {
+        "correctAnswer": "珍惜",
+        "cauGoc": "我们应该 zhēnxī 每一滴水。",
+        "options": [
+            "诊希",
+            "祯稀",
+            "珍昔",
+            "珍惜",
+        ]
+    },
+    {
+        "correctAnswer": "吓唬",
+        "cauGoc": "他经常用鬼故事来 xiàhu 小孩子。",
+        "options": [
+            "吓呼",
+            "下护",
+            "哈忽",
+            "吓唬",
+        ]
+    },
+    {
+        "correctAnswer": "闲暇",
+        "cauGoc": "在 xiánxiá 时光里，他喜欢阅读和写作。",
+        "options": [
+            "闲瑕",
+            "闲遐",
+            "闲瑕",
+            "闲暇",
+        ]
+    },
+    {
+        "correctAnswer": "贡献",
+        "cauGoc": "他为公司的发展做出了巨大的 gòngxiàn。",
+        "options": [
+            "共现",
+            "工献",
+            "供县",
+            "贡献",
+        ]
+    },
+    {
+        "correctAnswer": "详细",
+        "cauGoc": "老师要求我们 xiángxì 地描述实验过程。",
+        "options": [
+            "祥细",
+            "详悉",
+            "洋细",
+            "详细",
+        ]
+    },
+    {
+        "correctAnswer": "享受",
+        "cauGoc": "我们应该学会 xiǎngshòu 生活中的每一个美好瞬间。",
+        "options": [
+            "响受",
+            "想瘦",
+            "享受",
+            "香收",
+        ]
+    },
+    {
+        "correctAnswer": "歇息",
+        "cauGoc": "他工作了一整天，终于可以 xiēxī 了。",
+        "options": [
+            "歌歌",
+            "歌歌",
+            "歌歌",
+            "歌歌",
+        ]
+    },
+    {
+        "correctAnswer": "协作",
+        "cauGoc": "在团队项目中，大家需要紧密 xiézuò 才能取得成功。",
+        "options": [
+            "斜座",
+            "谐昨",
+            "协昨",
+            "协作",
+        ]
+    },
+    {
+        "correctAnswer": "倾斜",
+        "cauGoc": "那座古老的塔因为地基不稳，开始 qīngxié 了。",
+        "options": [
+            "顷斜",
+            "轻协",
+            "倾协",
+            "倾斜",
+        ]
+    },
+    {
+        "correctAnswer": "辛苦",
+        "cauGoc": "他每天工作到很晚，真的非常 xīnkǔ。",
+        "options": [
+            "幸苦",
+            "辛苫",
+            "新苦",
+            "辛苦",
+        ]
+    },
+    {
+        "correctAnswer": "欣赏",
+        "cauGoc": "他非常 xīnshǎng 这幅画的色彩搭配。",
+        "options": [
+            "欣裳",
+            "新赏",
+            "昕尚",
+            "欣赏",
+        ]
+    },
+    {
+        "correctAnswer": "英雄",
+        "cauGoc": "这部电影讲述了一位 yīngxióng 的传奇故事。",
+        "options": [
+            "英熊",
+            "央雄",
+            "映雄",
+            "英雄",
+        ]
+    },
+    {
+        "correctAnswer": "熊猫",
+        "cauGoc": "动物园里最受欢迎的动物是 xióngmāo。",
+        "options": [
+            "能猫",
+            "雄锚",
+            "熊锚",
+            "熊猫",
+        ]
+    },
+    {
+        "correctAnswer": "虚心",
+        "cauGoc": "他 xūxīn 接受了老师的批评。",
+        "options": [
+            "虎心",
+            "虑心",
+            "虚必",
+            "虚心",
+        ]
+    },
+    {
+        "correctAnswer": "询问",
+        "cauGoc": "他 xiúnwèn 了老师关于作业的问题。",
+        "options": [
+            "训问",
+            "洵温",
+            "讯吻",
+            "询问",
+        ]
+    },
+    {
+        "correctAnswer": "押金",
+        "cauGoc": "租房时需要支付 yājīn。",
+        "options": [
+            "押金",
+            "压全",
+            "押全",
+            "压金",
+        ]
+    },
+    {
+        "correctAnswer": "鸭子",
+        "cauGoc": "湖面上有几只 yāzi 在悠闲地游动。",
+        "options": [
+            "雅子",
+            "丫子",
+            "鸭仔",
+            "鸭子",
+        ]
+    },
+    {
+        "correctAnswer": "厌倦",
+        "cauGoc": "他每天重复同样的工作，感到非常 yànjuàn。",
+        "options": [
+            "厌卷",
+            "厌眷",
+            "厌倦",
+            "厌鹃",
+        ]
+    },
+    {
+        "correctAnswer": "艳丽",
+        "cauGoc": "她的裙子颜色非常 yànlì，吸引了所有人的目光。",
+        "options": [
+            "艳力",
+            "炎利",
+            "焰立",
+            "艳丽",
+        ]
+    },
+    {
+        "correctAnswer": "中央",
+        "cauGoc": "北京的 zhōngyāng 公园非常美丽。",
+        "options": [
+            "中夹",
+            "忠秧",
+            "中央",
+            "仲秧",
+        ]
+    },
+    {
+        "correctAnswer": "邀请",
+        "cauGoc": "他 yāoqǐng 我参加他的生日派对。",
+        "options": [
+            "妖情",
+            "遥清",
+            "腰轻",
+            "邀请",
+        ]
+    },
+    {
+        "correctAnswer": "咬牙",
+        "cauGoc": "他 yǎoyá 坚持完成了比赛。",
+        "options": [
+            "咬呀",
+            "咬讶",
+            "咬牙",
+            "咬芽",
+        ]
+    },
+    {
+        "correctAnswer": "乙方",
+        "cauGoc": "在合同中，yǐfāng 需要承担相应的责任。",
+        "options": [
+            "己方",
+            "已方",
+            "乙方",
+            "巳方",
+        ]
+    },
+    {
+        "correctAnswer": "回忆",
+        "cauGoc": "他常常 huíyì 起童年的美好时光。",
+        "options": [
+            "回亿",
+            "迴忆",
+            "迴亿",
+            "回忆",
+        ]
+    },
+    {
+        "correctAnswer": "友谊",
+        "cauGoc": "他们之间的 yǒuyì 持续了很多年。",
+        "options": [
+            "有异",
+            "优益",
+            "尤忆",
+            "友谊",
+        ]
+    },
+    {
+        "correctAnswer": "饮料",
+        "cauGoc": "他走进商店，买了一瓶 yǐnliào。",
+        "options": [
+            "饮科",
+            "饮抖",
+            "饮抖",
+            "饮料",
+        ]
+    },
+    {
+        "correctAnswer": "硬件",
+        "cauGoc": "这台电脑的 yìngjiàn 配置非常高端。",
+        "options": [
+            "硬见",
+            "映件",
+            "英健",
+            "硬件",
+        ]
+    },
+    {
+        "correctAnswer": "拥抱",
+        "cauGoc": "在分别的时刻，他们紧紧地 yōngbào 在一起。",
+        "options": [
+            "拥胞",
+            "佣包",
+            "痈饱",
+            "拥抱",
+        ]
+    },
+    {
+        "correctAnswer": "幽静",
+        "cauGoc": "这片森林非常 yōujìng，让人感到宁静。",
+        "options": [
+            "悠净",
+            "忧静",
+            "幽静",
+            "优靖",
+        ]
+    },
+    {
+        "correctAnswer": "尤其",
+        "cauGoc": "他对音乐 yóuqí 感兴趣。",
+        "options": [
+            "优期",
+            "犹奇",
+            "邮其",
+            "尤其",
+        ]
+    },
+    {
+        "correctAnswer": "犹豫",
+        "cauGoc": "面对这样的要求，他 yóuyù 了。",
+        "options": [
+            "犹预",
+            "忧像",
+            "鱿妤",
+            "犹豫",
+        ]
+    },
+    {
+        "correctAnswer": "羽毛",
+        "cauGoc": "小鸟的 yǔmáo 非常柔软。",
+        "options": [
+            "羽矛",
+            "羽枆",
+            "羽耗",
+            "羽毛",
+        ]
+    },
+    {
+        "correctAnswer": "领域",
+        "cauGoc": "他在科学 lǐngyù 取得了重大突破。",
+        "options": [
+            "领预",
+            "领寓",
+            "领喻",
+            "领域",
+        ]
+    },
+    {
+        "correctAnswer": "犹豫",
+        "cauGoc": "他站在门口，yóuyù 不决。",
+        "options": [
+            "犹预",
+            "忧像",
+            "鱿妤",
+            "犹豫",
+        ]
+    },
+    {
+        "correctAnswer": "抱怨",
+        "cauGoc": "他总是 pàoyuàn 工作太累。",
+        "options": [
+            "抱怒",
+            "报怨",
+            "爆愿",
+            "抱怨",
+        ]
+    },
+    {
+        "correctAnswer": "灾难",
+        "cauGoc": "这次地震给当地带来了巨大的 zāinàn。",
+        "options": [
+            "灾滩",
+            "栽难",
+            "宰滩",
+            "灾难",
+        ]
+    },
+    {
+        "correctAnswer": "仔细",
+        "cauGoc": "他 zǐxì 地检查了每一份文件。",
+        "options": [
+            "子细",
+            "籽西",
+            "仔戏",
+            "仔细",
+        ]
+    },
+    {
+        "correctAnswer": "暂时",
+        "cauGoc": "他决定 zànshí 不发表意见。",
+        "options": [
+            "暂对",
+            "斩时",
+            "赞是",
+            "暂时",
+        ]
+    },
+    {
+        "correctAnswer": "糟糕",
+        "cauGoc": "今天的事情真是 zāogāo 透了。",
+        "options": [
+            "糟糕",
+            "遭糕",
+            "糟高",
+            "遭高",
+        ]
+    },
+    {
+        "correctAnswer": "赠送",
+        "cauGoc": "他决定 zèngsòng 一本书给朋友作为生日礼物。",
+        "options": [
+            "憎颂",
+            "增耸",
+            "赠诵",
+            "赠送",
+        ]
+    },
+    {
+        "correctAnswer": "摘录",
+        "cauGoc": "他在书中 zhāilù 了一些重要的段落。",
+        "options": [
+            "摘绿",
+            "滴录",
+            "嫡禄",
+            "摘录",
+        ]
+    },
+    {
+        "correctAnswer": "涨价",
+        "cauGoc": "最近物价普遍 zhangjia，大家的生活成本增加了不少。",
+        "options": [
+            "帐架",
+            "张嫁",
+            "涨架",
+            "涨价",
+        ]
+    },
+    {
+        "correctAnswer": "掌握",
+        "cauGoc": "他需要 zhangwo 更多的技能来应对未来的挑战。",
+        "options": [
+            "帐握",
+            "张握",
+            "掌喔",
+            "掌握",
+        ]
+    },
+    {
+        "correctAnswer": "珍惜",
+        "cauGoc": "我们应该 zhēnxī 眼前的美好时光。",
+        "options": [
+            "诊昔",
+            "珍昔",
+            "真惜",
+            "珍惜",
+        ]
+    },
+    {
+        "correctAnswer": "诊断",
+        "cauGoc": "医生根据症状进行了 zhěnduàn。",
+        "options": [
+            "诊段",
+            "疹断",
+            "珍断",
+            "诊断",
+        ]
+    },
+    {
+        "correctAnswer": "振兴",
+        "cauGoc": "政府推出了一系列政策来 zhènxīng 经济。",
+        "options": [
+            "震醒",
+            "镇形",
+            "振新",
+            "振兴",
+        ]
+    },
+    {
+        "correctAnswer": "地震",
+        "cauGoc": "昨天发生了一场强烈的地震，整个城市都感受到了 dìzhèn 的威力。",
+        "options": [
+            "地振",
+            "地辰",
+            "地宸",
+            "地震",
+        ]
+    },
+    {
+        "correctAnswer": "挣钱",
+        "cauGoc": "他每天努力工作，就是为了 zhèngqián。",
+        "options": [
+            "睁钱",
+            "争浅",
+            "铮钱",
+            "挣钱",
+        ]
+    },
+    {
+        "correctAnswer": "纺织",
+        "cauGoc": "她从小就喜欢 fǎngzhī，梦想成为一名纺织工人。",
+        "options": [
+            "访织",
+            "坊识",
+            "纺识",
+            "纺织",
+        ]
+    },
+    {
+        "correctAnswer": "执行",
+        "cauGoc": "他决定按照计划 zhíxíng 任务。",
+        "options": [
+            "执形",
+            "持行",
+            "执刑",
+            "执行",
+        ]
+    },
+    {
+        "correctAnswer": "珠宝",
+        "cauGoc": "她戴着一条价值连城的 zhūbǎo 项链。",
+        "options": [
+            "株保",
+            "珠保",
+            "株宝",
+            "珠宝",
+        ]
+    },
+    {
+        "correctAnswer": "竹子",
+        "cauGoc": "在院子里，他种了许多 zhúzi。",
+        "options": [
+            "筑籽",
+            "竺自",
+            "笁字",
+            "竹子",
+        ]
+    },
+    {
+        "correctAnswer": "建筑",
+        "cauGoc": "这座 jianzhu 的设计非常独特。",
+        "options": [
+            "建住",
+            "健筑",
+            "健住",
+            "建筑",
+        ]
+    },
+    {
+        "correctAnswer": "撞击",
+        "cauGoc": "陨石以极快的速度 zhuàngjī 了地球表面。",
+        "options": [
+            "幢击",
+            "撞激",
+            "撞基",
+            "撞击",
+        ]
+    },
+    {
+        "correctAnswer": "紫色",
+        "cauGoc": "她最喜欢的颜色是 zǐsè。",
+        "options": [
+            "紫瑟",
+            "柴色",
+            "紫思",
+            "紫色",
+        ]
+    },
+    {
+        "correctAnswer": "醉酒",
+        "cauGoc": "他昨晚喝得太多，现在还在 zùijiǔ 状态。",
+        "options": [
+            "醉洒",
+            "酔酒",
+            "醉酉",
+            "醉酒",
+        ]
+    },
+    {
+        "correctAnswer": "尊重",
+        "cauGoc": "我们应该 zūnzhòng 每个人的选择。",
+        "options": [
+            "遵从",
+            "尊从",
+            "尊崇",
+            "尊重",
+        ]
+    },
+    {
+        "correctAnswer": "遵守",
+        "cauGoc": "我们必须 zūnshǒu 交通规则，确保安全。",
+        "options": [
+            "尊首",
+            "遵手",
+            "尊守",
+            "遵守",
+        ]
+    }
+];
+
+
+
+
+        let currentIndex = 0;
+        let isFreeMode = true;
+        let correctCount = 0;
+        let correctSentences = new Set();
+        let wrongSentences = new Set();
+        let autoContinue = false;
+        let userAnswers = [];
+
+        // Fisher-Yates shuffle algorithm
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function init() {
+            updateSentenceDisplay();
+        }
+
+        function updateSentenceDisplay() {
+            sentenceNumber.value = currentIndex + 1;
+            indicator.style.background = '#ffffe0';
+            indicator.innerHTML = `
+                <div style="font-size: 18px; font-weight: bold; color: #85ae5f;">${sentences[currentIndex].cauGoc}</div>
+            `;
+            updateOptions();
+            if (!isFreeMode) updateScore();
+        }
+
+        function updateOptions() {
+            optionsContainer.innerHTML = '';
+            const shuffledOptions = shuffleArray(sentences[currentIndex].options);
+            shuffledOptions.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'optionBtn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(option);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function moveSentence(direction) {
+            currentIndex = (currentIndex + direction + sentences.length) % sentences.length;
+            updateSentenceDisplay();
+        }
+
+        function checkAnswer(selectedAnswer) {
+            const correctAnswer = sentences[currentIndex].correctAnswer;
+            const optionButtons = optionsContainer.getElementsByClassName('optionBtn');
+            
+            // Clear previous styles
+            for (let btn of optionButtons) {
+                btn.classList.remove('correct', 'wrong');
+                btn.disabled = !isFreeMode; // Only disable buttons in Test Mode
+            }
+
+            // Style the correct and selected buttons
+            for (let btn of optionButtons) {
+                if (btn.textContent === correctAnswer) {
+                    btn.classList.add('correct');
+                }
+                if (btn.textContent === selectedAnswer && selectedAnswer !== correctAnswer) {
+                    btn.classList.add('wrong');
+                }
+            }
+
+            let audioToPlay;
+            if (selectedAnswer === correctAnswer) {
+                indicator.style.background = '#B7D7AA';
+                indicator.innerHTML = `
+                    <div style="font-size: 18px; font-weight: bold; color: #000000;">${sentences[currentIndex].cauGoc}</div>
+                `;
+                audioToPlay = correctAudio;
+            } else {
+                indicator.style.background = '#CE6D5E';
+                indicator.innerHTML = `
+                    <div style="font-size: 18px; font-weight: bold; color: #000000;">${sentences[currentIndex].cauGoc}</div>
+                `;
+                audioToPlay = wrongAudio;
+            }
+
+            audioToPlay.play().catch(error => {
+                console.error('Audio playback failed:', error);
+            });
+
+            if (!isFreeMode) {
+                userAnswers[currentIndex] = selectedAnswer;
+                if (selectedAnswer === correctAnswer && !correctSentences.has(currentIndex)) {
+                    correctCount++;
+                    correctSentences.add(currentIndex);
+                    wrongSentences.delete(currentIndex);
+                } else if (selectedAnswer !== correctAnswer && !correctSentences.has(currentIndex)) {
+                    wrongSentences.add(currentIndex);
+                }
+                updateScore();
+
+                // Auto-move to next sentence in Test Mode
+                audioToPlay.onended = () => {
+                    if (userAnswers.length === sentences.length) {
+                        showResults();
+                    } else {
+                        setTimeout(() => {
+                            moveSentence(1);
+                        }, 200);
+                    }
+                };
+            } else if (isFreeMode && autoContinue && selectedAnswer === correctAnswer) {
+                // Auto-move in Free Mode only if answer is correct and autoContinue is enabled
+                audioToPlay.onended = () => {
+                    setTimeout(() => {
+                        moveSentence(1);
+                    }, 200);
+                };
+            } else {
+                correctAudio.onended = null;
+                wrongAudio.onended = null;
+            }
+        }
+
+        function updateScore() {
+            scoreDisplay.textContent = `${correctCount}/${sentences.length}`;
+            scoreDisplay.style.display = 'block'; // Hiển thị score trong Test Mode
+        }
+
+        function showResults() {
+            let resultText = `练习完成！\n正确答案数量：${correctCount}/${sentences.length}\n正确率：${((correctCount / sentences.length) * 100).toFixed(2)}%\n错误题目：`;
+            wrongSentences.forEach(index => {
+                resultText += `\n第${index + 1}题：\n你的选择：${userAnswers[index] || '未选择'}\n正确答案：${sentences[index].correctAnswer}\n`;
+            });
+            if (wrongSentences.size === 0) {
+                resultText += '\n全部正确！';
+            }
+            resultsDisplay.textContent = resultText;
+            resultsDisplay.style.display = 'block';
+        }
+
+        prevBtn.onclick = () => {
+            moveSentence(-1);
+        };
+
+        nextBtn.onclick = () => {
+            moveSentence(1);
+        };
+
+        freeModeBtn.onclick = () => {
+            isFreeMode = true;
+            freeModeBtn.classList.add('active-mode');
+            testModeBtn.classList.remove('active-mode');
+            autoContinueBtn.disabled = false;
+            autoContinueBtn.classList.remove('disabled');
+            scoreDisplay.style.display = 'none';
+            wrongSentencesDisplay.style.display = 'none';
+            resultsDisplay.style.display = 'none';
+            updateSentenceDisplay();
+        };
+
+        testModeBtn.onclick = () => {
+            isFreeMode = false;
+            testModeBtn.classList.add('active-mode');
+            freeModeBtn.classList.remove('active-mode');
+            autoContinueBtn.disabled = true;
+            autoContinueBtn.classList.add('disabled');
+            scoreDisplay.style.display = 'block';
+            currentIndex = 0;
+            correctCount = 0;
+            correctSentences.clear();
+            wrongSentences.clear();
+            userAnswers = [];
+            for (let i = 0; i < sentences.length; i++) {
+                wrongSentences.add(i);
+            }
+            updateSentenceDisplay();
+        };
+
+        autoContinueBtn.onclick = () => {
+            if (isFreeMode) {
+                autoContinue = !autoContinue;
+                autoContinueBtn.classList.toggle('active-mode');
+                if (!autoContinue) {
+                    correctAudio.onended = null;
+                }
+            }
+        };
+
+        sentenceNumber.onchange = () => {
+            const num = parseInt(sentenceNumber.value) - 1;
+            if (!isNaN(num) && num >= 0 && num < sentences.length) {
+                currentIndex = num;
+                updateSentenceDisplay();
+            } else {
+                alert(`输入范围： 1 到 ${sentences.length}`);
+                updateSentenceDisplay();
+            }
+        };
+
+        sentenceNumber.onkeydown = (e) => {
+            if (e.key === 'ArrowLeft') {
+                moveSentence(-1);
+            }
+            if (e.key === 'ArrowRight') {
+                moveSentence(1);
+            }
+        };
+
+        init();
+    </script>
+</body>
+</html>
